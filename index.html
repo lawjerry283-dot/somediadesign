@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>传媒与设计学院楼层索引系统</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+body{
+font-family:"Microsoft YaHei",sans-serif;
+background:#f5f7fa;
+}
+
+header{
+background:#1f3558;
+color:white;
+padding:20px;
+text-align:center;
+}
+
+header h1{
+font-size:30px;
+margin-bottom:8px;
+}
+
+header p{
+opacity:.8;
+}
+
+.container{
+display:flex;
+min-height:calc(100vh - 90px);
+}
+
+.sidebar{
+width:220px;
+background:white;
+border-right:1px solid #ddd;
+padding:15px;
+}
+
+.floor-btn{
+width:100%;
+padding:12px;
+margin-bottom:8px;
+border:none;
+border-radius:8px;
+cursor:pointer;
+background:#eef2f6;
+font-size:15px;
+}
+
+.floor-btn:hover{
+background:#dce4ee;
+}
+
+.floor-btn.active{
+background:#1f3558;
+color:white;
+}
+
+.content{
+flex:1;
+padding:20px;
+}
+
+.search-box{
+margin-bottom:20px;
+}
+
+.search-box input{
+width:100%;
+padding:14px;
+font-size:15px;
+border-radius:8px;
+border:1px solid #ccc;
+}
+
+#searchInfo{
+margin-top:10px;
+font-size:14px;
+color:#555;
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+gap:15px;
+}
+
+.room{
+background:white;
+border-radius:10px;
+padding:15px;
+border:1px solid #ddd;
+transition:.2s;
+}
+
+.room:hover{
+transform:translateY(-3px);
+box-shadow:0 5px 15px rgba(0,0,0,.08);
+}
+
+.room-num{
+font-size:24px;
+font-weight:bold;
+color:#1f3558;
+}
+
+.room-name{
+margin-top:8px;
+font-size:15px;
+}
+
+.room-floor{
+margin-top:8px;
+font-size:13px;
+color:#666;
+}
+
+.tag{
+display:inline-block;
+margin-top:10px;
+padding:4px 10px;
+background:#e8eef7;
+border-radius:5px;
+font-size:12px;
+color:#1f3558;
+}
+
+.facilities{
+margin-top:12px;
+display:flex;
+gap:8px;
+}
+
+.facility-icon{
+width:22px;
+height:22px;
+}
+
+@media(max-width:768px){
+
+.container{
+flex-direction:column;
+}
+
+.sidebar{
+width:100%;
+display:flex;
+overflow-x:auto;
+}
+
+.floor-btn{
+min-width:100px;
+margin-right:8px;
+}
+
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>传媒与设计学院</h1>
+<p>教学楼楼层索引系统</p>
+</header>
+
+<div class="container">
+
+<div class="sidebar">
+<button class="floor-btn active" onclick="showFloor(1)">一楼</button>
+<button class="floor-btn" onclick="showFloor(2)">二楼</button>
+<button class="floor-btn" onclick="showFloor(3)">三楼</button>
+<button class="floor-btn" onclick="showFloor(4)">四楼</button>
+<button class="floor-btn" onclick="showFloor(5)">五楼</button>
+</div>
+
+<div class="content">
+
+<div class="search-box">
+<input
+type="text"
+placeholder="搜索房间号、教室名称、实验室、院长办公室等"
+oninput="searchRoom(this.value)">
+<div id="searchInfo"></div>
+</div>
+
+<div id="roomGrid" class="grid"></div>
+
+</div>
+</div>
+
+<script>
+
+const floors={
+1:["101","102","103","104","105","106","107","108","109","110","113","114","115","116","117","118"],
+2:["201","202","203","204","205","206","207","208","209","210","214","215","216","217","218","219","220","221","222","223","224","225"],
+3:["301","302","303","304","305","306","307","308","309","310","311","312","313","314","315","316","317","318","319"],
+4:["401","402","403","404","405","406","407","408","409","412","413","414","415","416","417","418","419"],
+5:["501","502","503","504","505","506","507","508","509","510","511","512","513","514","515","516","517","518","519"]
+};
+
+const roomInfo={
+"101":"学院展示材料储藏室",
+"105":"设计教室",
+"107":"雕塑艺术工作室",
+"113":"木工艺实训室",
+"116":"景观（装饰）雕塑实验室",
+"117":"实验材料储藏室",
+"118":"陶艺创作实验室",
+
+"201":"辅导员办公室",
+"205":"学院办公室",
+"206":"副院长办公室",
+"207":"副书记办公室",
+"208":"院长办公室",
+"214":"智慧教室",
+"215":"任晖播音主持艺术工作室",
+"216":"仿真绣艺术工作室",
+"217":"环境设计教研室",
+"218":"视觉传达数字媒体艺术教研室",
+"219":"实验管理员办公室",
+"220":"数字媒体艺术教研室",
+"221":"视觉传达设计教研室",
+"222":"环境设计教研室",
+"223":"教授办公室",
+"224":"阅览室",
+"225":"资料室",
+
+"305":"服设教研室",
+"306":"包装、航服教研室",
+"307":"学生活动室",
+"308":"制图教室",
+"311":"油画、综合材料工作室",
+"312":"设计教室",
+"313":"电影电视导演艺术工作室",
+"319":"丝网印刷实验室",
+
+"414":"设计教室",
+"415":"专业教室",
+"419":"照明设计实验室",
+
+"510":"图文设计与输出实验室",
+"511":"交互设计实验室Ⅰ",
+"512":"交互设计实验室Ⅱ",
+"513":"影视后期实验室",
+"514":"画室",
+"515":"材料室",
+"516":"创意实训室",
+"517":"数字影棚实验室"
+};
+
+const restroomRooms=[
+"113","118","106","101","215","217","210","206","207","208","209","201","214","312","314","306","307","301","310","414","416","406","407","401","413","513","515","506","507","501","511"
+];
+
+const stairRooms=[
+...restroomRooms,
+"116","117","223","225","318","319","418","419","518","519"
+];
+
+let currentFloor=1;
+
+function getName(room){
+return roomInfo[room]||"普通教室";
+}
+
+function getCategory(name){
+
+if(name.includes("办公室")) return "行政";
+
+if(name.includes("工作室")) return "工作室";
+
+if(name.includes("实验室")) return "实验室";
+
+if(name.includes("教研室")) return "教研室";
+
+if(name.includes("教室")) return "教学";
+
+return "功能室";
+}
+
+function facilityIcons(room){
+
+let html="";
+
+if(stairRooms.includes(room)){
+html+=`
+<img
+src="images/楼梯.svg"
+class="facility-icon"
+title="靠近楼梯">
+`;
+}
+
+if(restroomRooms.includes(room)){
+html+=`
+<img
+src="images/洗手间.svg"
+class="facility-icon"
+title="靠近洗手间">
+`;
+}
+
+return html;
+}
+
+function card(room){
+
+return `
+<div class="room">
+
+<div class="room-num">${room}</div>
+
+<div class="room-name">
+${getName(room)}
+</div>
+
+<div class="room-floor">
+📍 ${room.charAt(0)}楼
+</div>
+
+<div class="tag">
+${getCategory(getName(room))}
+</div>
+
+<div class="facilities">
+${facilityIcons(room)}
+</div>
+
+</div>
+`;
+}
+
+function renderFloor(floor){
+
+const grid=document.getElementById("roomGrid");
+
+grid.innerHTML="";
+
+floors[floor].forEach(room=>{
+grid.innerHTML+=card(room);
+});
+
+document.getElementById("searchInfo").innerHTML=
+`当前显示：${floor}楼`;
+}
+
+function showFloor(floor){
+
+currentFloor=floor;
+
+document.querySelectorAll(".floor-btn")
+.forEach(btn=>btn.classList.remove("active"));
+
+document.querySelectorAll(".floor-btn")[floor-1]
+.classList.add("active");
+
+renderFloor(floor);
+}
+
+function searchRoom(keyword){
+
+keyword=keyword.trim().toLowerCase();
+
+if(keyword===""){
+renderFloor(currentFloor);
+return;
+}
+
+let results=[];
+
+Object.values(floors).flat().forEach(room=>{
+
+const name=getName(room);
+
+if(
+room.includes(keyword)||
+name.toLowerCase().includes(keyword)
+){
+results.push(room);
+}
+
+});
+
+results=[...new Set(results)];
+
+const grid=document.getElementById("roomGrid");
+
+if(results.length===0){
+
+grid.innerHTML="";
+
+document.getElementById("searchInfo").innerHTML=
+`❌ 未找到与 "${keyword}" 相关的房间`;
+
+return;
+}
+
+document.getElementById("searchInfo").innerHTML=
+`🔍 找到 ${results.length} 个结果`;
+
+grid.innerHTML="";
+
+results.forEach(room=>{
+grid.innerHTML+=card(room);
+});
+}
+
+renderFloor(1);
+
+</script>
+
+</body>
+</html>
